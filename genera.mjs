@@ -36,7 +36,7 @@ function struttura(s) {
   const foto = (s.foto || []).slice(0, 5).map(([f]) => abs(s, `/img/${DIR[s.id]}/${f}.jpg`));
   return {
     '@context': 'https://schema.org', '@type': 'LodgingBusiness', '@id': abs(s, '/#struttura'),
-    name: s.nome, description: s.frase, url: abs(s, '/'), telephone: TEL1.tel.replace(/ /g, ''), email: EMAIL,
+    name: s.nome, description: s.frase, url: abs(s, "/"), telephone: s.tel.replace(/ /g, ''), email: EMAIL,
     ...(foto.length ? { image: foto } : {}), logo: abs(s, '/icon-512.png'),
     address: indirizzo(s), hasMap: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.ind),
     currenciesAccepted: 'EUR', knowsLanguage: ['it'], areaServed: s.citta,
@@ -99,7 +99,7 @@ function llms(s) {
   if (s.esperienze) r.push('', '## Pacchetti', '', ...s.esperienze.map(([n, d]) => `- ${n}: ${d}`));
   if (s.luoghi) r.push('', '## Nei dintorni', '', ...s.luoghi.map(([n, d]) => `- ${n}: ${d}`));
   r.push('', '## Domande frequenti', '', ...faqDi(s).flatMap(([d, a]) => [`### ${d}`, a, '']));
-  r.push('## Prenotazioni e contatti', '', `- WhatsApp: ${TEL1.tel}`, `- Email: ${EMAIL}`, ...(s.cin ? [`- CIN ${s.cin}, CIR ${s.cir}`] : []), `- Privacy: ${abs(s, '/privacy-policy')}`);
+  r.push('## Prenotazioni e contatti', '', `- WhatsApp: ${s.tel}`, `- Email: ${EMAIL}`, ...(s.cin ? [`- CIN ${s.cin}, CIR ${s.cir}`] : []), `- Privacy: ${abs(s, '/privacy-policy')}`);
   r.push('', '## Le altre strutture del Gruppo QPM', '', ...S.filter(x => x.id !== s.id).map(x => `- [${x.nome}](${x.dominio}/): ${x.breve}`), '');
   return r.join('\n');
 }

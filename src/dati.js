@@ -3,7 +3,7 @@
 (function (W) {
 const QPM_SRLS = { nome: 'QPM S.r.l.s.', esteso: 'QPM Società a responsabilità limitata semplificata', piva: '02444630681', cf: '02444630681', sede: 'Via Valeria Tiburtina 132, 65128 Pescara (PE)' };
 const ALTRA = QPM_SRLS; // Dario, 24/11: tutte le strutture sono di QPM S.r.l.s.
-const TEL1 = { tel: '+39 389 949 0945', wa: '393899490945' }, TEL2 = TEL1;
+const TEL1 = { tel: '+39 389 949 0945', wa: '393899490945' }, TEL2 = { tel: '+39 393 984 0276', wa: '393939840276' }; // numero provvisorio per tutte tranne Residenza Michetti (5/12)
 const EMAIL = 'centroprenotazioniabruzzo@gmail.com';
 const S = [
  { id: 'michetti', nome: 'Residenza Michetti', citta: 'Francavilla al Mare', breve: 'Francavilla al Mare · 3 appartamenti', tipo: 'Appartamenti',
@@ -163,7 +163,7 @@ function faqDi(s) {
   if (s.piano) q.push(['A che piano si trova? C\'è l\'ascensore?', s.piano]);
   if (s.auto) q.push(['C\'è il parcheggio?', s.auto]);
   if (s.orari && s.id !== 'michetti') q.push(['A che ora sono il check-in e il check-out?', s.orari.replace(' · ', ', ') + '.']);
-  q.push(['Come si prenota?', `Scriveteci su WhatsApp al ${TEL1.tel} o all'email ${EMAIL}, con le date e il numero di persone: vi rispondiamo con disponibilità e prezzo.`]);
+  q.push(['Come si prenota?', `Scriveteci su WhatsApp al ${s.tel} o all'email ${EMAIL}, con le date e il numero di persone: vi rispondiamo con disponibilità e prezzo.`]);
   if (s.cin) q.push(['Qual è il codice identificativo della struttura?', `CIN ${s.cin}, CIR ${s.cir}.`]);
   return q;
 }
@@ -172,7 +172,7 @@ function faqDi(s) {
 function privacyDi(s) {
   const tit = `${s.soc.esteso} (${s.soc.nome}), ${s.soc.sede}, partita IVA e codice fiscale ${s.soc.piva}`;
   return [
-    ['Titolare del trattamento.', [`${tit}. Struttura: ${s.nome}, ${s.ind}.`, `Contatti per la privacy: ${EMAIL} · WhatsApp ${TEL1.tel}.`]],
+    ['Titolare del trattamento.', [`${tit}. Struttura: ${s.nome}, ${s.ind}.`, `Contatti per la privacy: ${EMAIL} · WhatsApp ${s.tel}.`]],
     ['Quali dati trattiamo.', ['I dati che ci date per prenotare o chiederci informazioni: nome, cognome, contatti, date del soggiorno, numero di ospiti, richieste particolari. I dati dei documenti d\'identità all\'arrivo, come richiesto dalla legge.']],
     ['Perché e per quanto.', ['Per rispondere alle richieste, gestire la prenotazione e il soggiorno e rispettare gli obblighi di legge (fiscali e di pubblica sicurezza).', 'Per quanto tempo li teniamo: le richieste di informazioni che non diventano una prenotazione, fino a 24 mesi; i dati del soggiorno, delle ricevute e delle fatture, 10 anni, come prevede la legge sulle scritture contabili; le ricevute della comunicazione degli ospiti alla Questura (Alloggiati Web), 5 anni. I documenti d\'identità non vengono copiati né conservati dopo la comunicazione.', 'Per mandarvi offerte solo se ci date il consenso, e potete toglierlo quando volete: in ogni caso, per le offerte usiamo i vostri dati al massimo per 24 mesi.']],
     ['Come ci scrivete.', ['Se ci scrivete su WhatsApp, il messaggio passa da WhatsApp Ireland Ltd., con la sua informativa. Se ci scrivete via email, la riceviamo sulla casella del gruppo.']],
