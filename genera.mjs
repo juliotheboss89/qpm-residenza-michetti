@@ -54,7 +54,9 @@ const sitoWeb = s => ({ '@context': 'https://schema.org', '@type': 'WebSite', na
 const briciole = s => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: s.nome, item: abs(s, '/') }, { '@type': 'ListItem', position: 2, name: 'Privacy e cookie', item: abs(s, '/privacy-policy') }] });
 
 function pagina(s, { tit, desc, path, corpo, dati, index = true }) {
-  const imm = s.foto ? abs(s, `/img/${DIR[s.id]}/${s.foto[0][0]}.jpg`) : '';
+  // Anteprima per WhatsApp/Facebook: social.jpg (1200x630) se c'è, altrimenti la prima foto.
+  const soc = existsSync(join(PUB, 'img', DIR[s.id], 'social.jpg'));
+  const imm = soc ? abs(s, `/img/${DIR[s.id]}/social.jpg`) : s.foto ? abs(s, `/img/${DIR[s.id]}/${s.foto[0][0]}.jpg`) : '';
   return `<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -70,7 +72,7 @@ ${index ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-colo
 <meta property="og:title" content="${esc(tit)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${abs(s, path)}">
-${imm ? `<meta property="og:image" content="${imm}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${imm}">` : '<meta name="twitter:card" content="summary">'}
+${imm ? `<meta property="og:image" content="${imm}">${soc ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ''}\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${imm}">` : '<meta name="twitter:card" content="summary">'}
 <meta name="geo.region" content="IT-${indirizzo(s).addressRegion || 'PE'}">
 <meta name="geo.placename" content="${esc(s.citta)}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
