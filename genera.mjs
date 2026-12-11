@@ -60,6 +60,7 @@ function pagina(s, { tit, desc, path, corpo, dati, index = true }) {
   return `<!DOCTYPE html>
 <html lang="it">
 <head>
+<meta name="msvalidate.01" content="BBC84DDDB1977C92FBC1A2C93B932F52">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(tit)}</title>
