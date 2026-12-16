@@ -44,7 +44,7 @@ function piede(s) {
     <p class="pq-altri">Altri appartamenti del gruppo: ${S.filter(x => x.landing).map(x => `<a ${vai(x, '', s)}${x.id === s.id ? ' aria-current="page"' : ''}>${esc(x.nome)}</a>`).join(' · ')}</p>
     <div class="pq-in">${s.logo ? `<img class="pq-logo" src="${BASE}${s.logo}" alt="Logo ${esc(s.nome)}">` : ''}<div><div class="pq-nome">${esc(s.nome)}</div><address>${esc(s.ind)}<br>WhatsApp ${esc(s.tel)}<br><a href="mailto:${EMAIL}">${EMAIL}</a></address></div>
       <div>${s.cin ? `CIN ${esc(s.cin)}<br>CIR ${esc(s.cir)}` : 'CIN e CIR da inserire'}</div></div>
-    <p class="pq-legale">${esc(s.soc.nome)} · P.IVA ${esc(s.soc.piva)}${s.soc.sede ? ' · ' + esc(s.soc.sede) : ''} · <a ${vai(s, 'privacy', s)}>Privacy e cookie</a></p>
+    <p class="pq-legale">${esc(s.soc.nome)} · P.IVA ${esc(s.soc.piva)}${s.soc.sede ? ' · ' + esc(s.soc.sede) : ''} · <a ${vai(s, 'privacy', s)}>Privacy e cookie</a>${s.ga && MODE !== 'anteprima' ? ' · <button type="button" class="pq-cookie" data-consenso-apri>Preferenze cookie</button>' : ''}</p>
   </footer>`;
 }
 

@@ -10,6 +10,9 @@ const R = dirname(fileURLToPath(import.meta.url)), SRC = join(R, 'src'), PUB = j
 const SOLO = JSON.parse(readFileSync(join(R, 'sito.json'), 'utf8')).id;
 const leggi = f => readFileSync(join(SRC, f), 'utf8');
 const css = leggi('stile.css'), datiJs = leggi('dati.js'), renderJs = leggi('render.js'), vivoJs = leggi('vivo.js'), antJs = leggi('anteprima.js');
+const consensoJs = leggi('consenso.js');
+// Verifica di Google Search Console (file HTML dell'account Google di Dario, lo stesso per tutti i siti).
+const GSC_FILE = 'google78d320835d9a01fa.html';
 const FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=DM+Sans:wght@400;500;700&display=swap">';
 const oggi = new Date().toISOString().slice(0, 10);
 
@@ -87,7 +90,7 @@ ${dati.map(ld).join('\n')}
 </head>
 <body>
 ${corpo}
-<script src="/js/vivo.js" defer></script>
+${s.ga ? `<script src="/js/consenso.js" data-ga="${s.ga}" data-struttura="${esc(s.nome)}" defer></script>\n` : ''}<script src="/js/vivo.js" defer></script>
 </body>
 </html>
 `;
@@ -141,6 +144,8 @@ for (const s of S.filter(x => x.id === SOLO)) {
   scriviF('llms.txt', llms(s)); scriviF('robots.txt', robots(s)); scriviF('sitemap.xml', sitemap(s)); for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) copia(join(R, 'icone', s.id, f), join(d, f));
   scriviF('.well-known/security.txt', sicurezza(s)); scriviF('nginx-' + s.id + '.conf', nginx(s));
   scriviF('css/stile.css', css + '\nbody{background:var(--carta)}\n'); scriviF('js/vivo.js', vivoJs);
+  if (s.ga) scriviF('js/consenso.js', consensoJs);
+  scriviF(GSC_FILE, `google-site-verification: ${GSC_FILE}`);
   // immagini: le proprie, quelle dei dintorni usate, la prima foto delle altre strutture (footer), il logo
   const imgs = new Set();
   (s.foto || []).forEach(([f]) => imgs.add(`img/${DIR[s.id]}/${f}.jpg`));
