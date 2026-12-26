@@ -36,7 +36,7 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', GA);
+    window.gtag('config', GA, { content_group: (document.documentElement.lang || 'it').slice(0, 2) }); // la lingua della pagina, per dividere le visite per lingua
     var s = document.createElement('script');
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; s.async = true;
     document.head.appendChild(s);
@@ -94,8 +94,18 @@
     chiudi();
     if (scelta === 'si') carica(); else spegni();
   }
+  // Testi del banner nella lingua della pagina (<html lang>).
+  var LG = (document.documentElement.lang || 'it').slice(0, 2);
+  var TX = {
+    it: ['La vostra privacy', 'Il sito usa solo cookie tecnici. Con il vostro consenso attiviamo Google Analytics, per capire in forma aggregata come viene usato il sito. Potete cambiare idea quando volete da «Preferenze cookie», in fondo alla pagina.', 'Informativa privacy', 'Rifiuta', 'Accetta'],
+    en: ['Your privacy', 'This site only uses technical cookies. With your consent we turn on Google Analytics, to understand in aggregate how the site is used. You can change your mind at any time from “Cookie preferences” at the bottom of the page.', 'Privacy policy', 'Decline', 'Accept'],
+    fr: ['Votre vie privée', 'Ce site n’utilise que des cookies techniques. Avec votre accord, nous activons Google Analytics pour comprendre, de façon agrégée, comment le site est utilisé. Vous pouvez changer d’avis à tout moment depuis « Préférences cookies », en bas de page.', 'Politique de confidentialité', 'Refuser', 'Accepter'],
+    es: ['Su privacidad', 'Este sitio solo utiliza cookies técnicas. Con su consentimiento activamos Google Analytics, para entender de forma agregada cómo se usa el sitio. Puede cambiar de opinión cuando quiera desde «Preferencias de cookies», al final de la página.', 'Política de privacidad', 'Rechazar', 'Aceptar'],
+    nl: ['Uw privacy', 'Deze site gebruikt alleen technische cookies. Met uw toestemming zetten we Google Analytics aan, om in totaalcijfers te begrijpen hoe de site wordt gebruikt. U kunt uw keuze altijd wijzigen via ‘Cookievoorkeuren’ onderaan de pagina.', 'Privacybeleid', 'Weigeren', 'Accepteren']
+  }[LG] || null;
   function apri() {
     if (banner) return;
+    var T = TX || ['La vostra privacy', 'Il sito usa solo cookie tecnici. Con il vostro consenso attiviamo Google Analytics, per capire in forma aggregata come viene usato il sito. Potete cambiare idea quando volete da «Preferenze cookie», in fondo alla pagina.', 'Informativa privacy', 'Rifiuta', 'Accetta'];
     banner = document.createElement('section');
     banner.className = 'consenso';
     banner.setAttribute('role', 'dialog');
@@ -103,12 +113,12 @@
     banner.innerHTML =
       '<div class="consenso-in">' +
         '<div class="consenso-testo">' +
-          '<p id="consenso-titolo" class="consenso-titolo">La vostra privacy<i>.</i></p>' +
-          '<p>Il sito usa solo cookie tecnici. Con il vostro consenso attiviamo Google Analytics, per capire in forma aggregata come viene usato il sito. Potete cambiare idea quando volete da «Preferenze cookie», in fondo alla pagina. <a href="' + PRIVACY + '">Informativa privacy</a></p>' +
+          '<p id="consenso-titolo" class="consenso-titolo">' + T[0] + '<i>.</i></p>' +
+          '<p>' + T[1] + ' <a href="' + PRIVACY + '">' + T[2] + '</a></p>' +
         '</div>' +
         '<div class="consenso-azioni">' +
-          '<button type="button" class="btn chiaro" data-scelta="no">Rifiuta</button>' +
-          '<button type="button" class="btn" data-scelta="si">Accetta</button>' +
+          '<button type="button" class="btn chiaro" data-scelta="no">' + T[3] + '</button>' +
+          '<button type="button" class="btn" data-scelta="si">' + T[4] + '</button>' +
         '</div>' +
       '</div>';
     banner.addEventListener('click', function (e) {

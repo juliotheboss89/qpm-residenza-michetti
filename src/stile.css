@@ -145,3 +145,16 @@ h1 i,.h2 i,.h3 i{font-style:normal;color:var(--c)}
 .consenso-azioni .btn{min-width:120px}
 .pq-cookie{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .pq-cookie:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+/* Selettore della lingua (IT · EN · FR · ES · NL): in testata e nel piede. */
+.lingue{display:flex;align-items:center;gap:2px;font-weight:700;font-size:13px;letter-spacing:.06em}
+.lingue .lingua{padding:5px 6px;border-radius:4px;text-decoration:none;color:inherit;opacity:.8}
+.lingue a.lingua:hover{opacity:1;text-decoration:underline}
+.lingue .lingua.attiva{opacity:1;box-shadow:inset 0 -2px 0 currentColor}
+.pq .lingue-piede{justify-content:center;flex-wrap:wrap;padding:6px 0 18px}
+.lingue-tendina{position:relative;margin-left:auto;font-weight:700;font-size:13px;letter-spacing:.06em}
+.lingue-tendina summary{list-style:none;cursor:pointer;display:flex;gap:4px;align-items:center;padding:7px 9px;border:1px solid rgba(255,255,255,.5);border-radius:6px}
+.lingue-tendina summary::-webkit-details-marker{display:none}
+.lingue-tendina summary span{font-size:10px;opacity:.8}
+.lingue-tendina .lingue-elenco{position:absolute;right:0;top:calc(100% + 6px);z-index:5;flex-direction:column;align-items:stretch;min-width:130px;padding:6px;background:#10232a;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lingue-tendina .lingua{padding:8px 10px;color:#fff}
+.lingue-tendina .lingua::after{content:attr(title);font-weight:400;letter-spacing:0;margin-left:10px;opacity:.75}

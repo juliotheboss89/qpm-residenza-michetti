@@ -11,6 +11,9 @@ const SOLO = JSON.parse(readFileSync(join(R, 'sito.json'), 'utf8')).id;
 const leggi = f => readFileSync(join(SRC, f), 'utf8');
 const css = leggi('stile.css'), datiJs = leggi('dati.js'), renderJs = leggi('render.js'), vivoJs = leggi('vivo.js'), antJs = leggi('anteprima.js');
 const consensoJs = leggi('consenso.js');
+require(join(SRC, 'lingue.js')); // versioni in altre lingue (src/lingue.js)
+const LINGUE = { it: ['it_IT', 'it-IT', 'Italiano'], en: ['en_GB', 'en', 'English'], fr: ['fr_FR', 'fr', 'Français'], es: ['es_ES', 'es', 'Español'], nl: ['nl_NL', 'nl', 'Nederlands'] };
+const STRANIERE = (globalThis.QPM_LINGUE_SITI || []).includes(SOLO) ? ['en', 'fr', 'es', 'nl'] : [];
 // Verifica di Google Search Console (file HTML dell'account Google di Dario, lo stesso per tutti i siti).
 const GSC_FILE = 'google78d320835d9a01fa.html';
 const FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=DM+Sans:wght@400;500;700&display=swap">';
@@ -23,7 +26,7 @@ require(join(SRC, 'render.js'));
 const Q = globalThis.QPM, { S, DIR, EMAIL, TEL1, faqDi } = Q, { esc } = Q.render;
 
 const TIPO = { Appartamenti: 'Appartamenti', Appartamento: 'Appartamento', Affittacamere: 'Affittacamere', Suite: 'Affittacamere con Water Room', Monolocale: 'Monolocale' };
-const titolo = s => `${s.nome} · ${TIPO[s.tipo]} a ${s.citta}`;
+const titolo = s => globalThis.QPM_LANG ? `${s.nome} · ${globalThis.QPM_LINGUE[globalThis.QPM_LANG].tipo[s.tipo] || TIPO[s.tipo]} ${Q.render.T('a')} ${s.citta}` : `${s.nome} · ${TIPO[s.tipo]} a ${s.citta}`;
 const corta = (t, n = 158) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)) + '…';
 const abs = (s, p) => s.dominio + p;
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
@@ -53,15 +56,22 @@ function struttura(s) {
   };
 }
 const faqLd = s => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqDi(s).map(([d, r]) => ({ '@type': 'Question', name: d, acceptedAnswer: { '@type': 'Answer', text: r } })) });
-const sitoWeb = s => ({ '@context': 'https://schema.org', '@type': 'WebSite', name: s.nome, url: abs(s, '/'), inLanguage: 'it-IT', publisher: { '@id': ID_GRUPPO } });
-const briciole = s => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: s.nome, item: abs(s, '/') }, { '@type': 'ListItem', position: 2, name: 'Privacy e cookie', item: abs(s, '/privacy-policy') }] });
+const sitoWeb = s => ({ '@context': 'https://schema.org', '@type': 'WebSite', name: s.nome, url: abs(s, (globalThis.QPM_LANG ? '/' + globalThis.QPM_LANG : '') + '/'), inLanguage: LINGUE[globalThis.QPM_LANG || 'it'][1], publisher: { '@id': ID_GRUPPO } });
+const briciole = s => { const lp = globalThis.QPM_LANG ? '/' + globalThis.QPM_LANG : ''; return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: s.nome, item: abs(s, lp + '/') }, { '@type': 'ListItem', position: 2, name: Q.render.T('Privacy e cookie'), item: abs(s, lp + '/privacy-policy') }] }; };
 
-function pagina(s, { tit, desc, path, corpo, dati, index = true }) {
+function pagina(s, { tit, desc, path, corpo, dati, index = true, lingua = 'it', base = path }) {
+  // base = indirizzo della stessa pagina in italiano: servono le versioni nelle altre lingue (hreflang e selettore).
+  const inL = (l, p) => (l === 'it' ? '' : '/' + l) + p;
+  const versioni = STRANIERE.length && index ? ['it', ...STRANIERE] : [];
+  const alt = versioni.length ? versioni.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(s, inL(l, base))}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(s, base)}">\n` : '';
+  const sel = cls => versioni.length ? `<nav class="lingue ${cls}" aria-label="${{ it: 'Lingua', en: 'Language', fr: 'Langue', es: 'Idioma', nl: 'Taal' }[lingua]}">${versioni.map(l => l === lingua ? `<span class="lingua attiva" lang="${l}">${l.toUpperCase()}</span>` : `<a class="lingua" href="${inL(l, base)}" hreflang="${l}" lang="${l}" title="${LINGUE[l][2]}">${l.toUpperCase()}</a>`).join('')}</nav>` : '';
+  const tendina = versioni.length ? `<details class="lingue-tendina"><summary aria-label="${LINGUE[lingua][2]}">${lingua.toUpperCase()}<span aria-hidden="true">▾</span></summary>${sel('lingue-elenco')}</details>` : '';
+  corpo = corpo.replace('<!--LINGUE-->', tendina).replace('<!--LINGUE:piede-->', sel('lingue-piede'));
   // Anteprima per WhatsApp/Facebook: social.jpg (1200x630) se c'è, altrimenti la prima foto.
   const soc = existsSync(join(PUB, 'img', DIR[s.id], 'social.jpg'));
   const imm = soc ? abs(s, `/img/${DIR[s.id]}/social.jpg`) : s.foto ? abs(s, `/img/${DIR[s.id]}/${s.foto[0][0]}.jpg`) : '';
   return `<!DOCTYPE html>
-<html lang="it">
+<html lang="${lingua}">
 <head>
 <meta name="msvalidate.01" content="BBC84DDDB1977C92FBC1A2C93B932F52">
 <meta charset="utf-8">
@@ -71,7 +81,8 @@ function pagina(s, { tit, desc, path, corpo, dati, index = true }) {
 <link rel="canonical" href="${abs(s, path)}">
 ${index ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#0f4c5c">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="it_IT">
+<meta property="og:locale" content="${LINGUE[lingua][0]}">
+${alt}
 <meta property="og:site_name" content="${esc(s.nome)}">
 <meta property="og:title" content="${esc(tit)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -83,14 +94,14 @@ ${imm ? `<meta property="og:image" content="${imm}">${soc ? '\n<meta property="o
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="alternate" type="text/plain" href="/llms.txt" title="${esc(s.nome)} in breve per i motori a IA">
+<link rel="alternate" type="text/plain" href="${lingua === 'it' ? '' : '/' + lingua}/llms.txt" title="${esc(s.nome)} in breve per i motori a IA">
 ${FONT}
 <link rel="stylesheet" href="/css/stile.css">
 ${dati.map(ld).join('\n')}
 </head>
 <body>
 ${corpo}
-${s.ga ? `<script src="/js/consenso.js" data-ga="${s.ga}" data-struttura="${esc(s.nome)}" defer></script>\n` : ''}<script src="/js/vivo.js" defer></script>
+${s.ga ? `<script src="/js/consenso.js" data-ga="${s.ga}" data-struttura="${esc(s.nome)}"${lingua === 'it' ? '' : ` data-privacy="/${lingua}/privacy-policy"`} defer></script>\n` : ''}<script src="/js/vivo.js" defer></script>
 </body>
 </html>
 `;
@@ -118,8 +129,8 @@ ${['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', '
 Sitemap: ${abs(s, '/sitemap.xml')}
 `;
 const sitemap = s => `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/privacy-policy'].map(p => `  <url><loc>${abs(s, p)}</loc><lastmod>${oggi}</lastmod></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${['/', '/privacy-policy'].flatMap(p => ['it', ...STRANIERE].map(l => `  <url><loc>${abs(s, (l === 'it' ? '' : '/' + l) + p)}</loc><lastmod>${oggi}</lastmod>${STRANIERE.length ? ['it', ...STRANIERE].map(x => `<xhtml:link rel="alternate" hreflang="${x}" href="${abs(s, (x === 'it' ? '' : '/' + x) + p)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(s, p)}"/>` : ''}</url>`)).join('\n')}
 </urlset>
 `;
 const favicon = s => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#0f4c5c"/><text x="32" y="42" text-anchor="middle" font-family="Impact,Arial Narrow,sans-serif" font-size="30" font-weight="800" fill="#e8dcc4">${esc(s.nome.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase())}</text><circle cx="49" cy="44" r="4" fill="#e76f51"/></svg>`;
@@ -141,7 +152,16 @@ for (const s of S.filter(x => x.id === SOLO)) {
   scriviF('index.html', pagina(s, { tit: titolo(s), desc: corta(s.frase + ' ' + s.dove), path: '/', corpo: corpoHome, dati: [struttura(s), gruppo(), sitoWeb(s), faqLd(s)] }));
   scriviF('privacy-policy.html', pagina(s, { tit: `Privacy e cookie · ${s.nome}`, desc: `Come ${s.nome} tratta i dati personali e quali cookie usa il sito.`, path: '/privacy-policy', corpo: corpoPriv, dati: [briciole(s)] }));
   scriviF('404.html', pagina(s, { tit: `Pagina non trovata · ${s.nome}`, desc: s.frase, path: '/404', index: false, corpo: `<main class="sez testo"><h1 class="h2">Pagina non trovata<i>.</i></h1><p>La pagina che cercate non c'è più. Tornate alla home di ${esc(s.nome)}.</p><p><a class="btn" href="/">Vai alla home</a></p></main>`, dati: [] }));
-  scriviF('llms.txt', llms(s)); scriviF('robots.txt', robots(s)); scriviF('sitemap.xml', sitemap(s)); for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) copia(join(R, 'icone', s.id, f), join(d, f));
+  // Le versioni in inglese, francese, spagnolo e olandese (solo le strutture in src/lingue.js): /en/, /fr/…
+  for (const l of STRANIERE) {
+    globalThis.QPM_LANG = l;
+    const L = globalThis.QPM_LINGUE[l], sL = L.siti[s.id](s), T = Q.render.T;
+    scriviF(`${l}/index.html`, pagina(sL, { lingua: l, base: '/', tit: titolo(sL), desc: corta(sL.frase + ' ' + sL.dove), path: `/${l}/`, corpo: Q.render.sito(sL), dati: [{ ...struttura(sL), knowsLanguage: ['it', 'en'] }, gruppo(), sitoWeb(sL), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: L.faq(sL).map(([d, r]) => ({ '@type': 'Question', name: d, acceptedAnswer: { '@type': 'Answer', text: r } })) }] }));
+    scriviF(`${l}/privacy-policy.html`, pagina(sL, { lingua: l, base: '/privacy-policy', tit: `${T('Privacy e cookie')} · ${s.nome}`, desc: `${T('Privacy e cookie')} · ${s.nome}, ${s.citta}.`, path: `/${l}/privacy-policy`, corpo: Q.render.privacy(sL), dati: [briciole(sL)] }));
+    scriviF(`${l}/llms.txt`, [`# ${s.nome}`, '', `> ${sL.frase}`, '', sL.dove, `${s.ind}`, '', `## ${T('Gli appartamenti')}`, '', ...sL.unita.map(u => `- ${u.n}: ${u.d}`), '', `## ${T('Sempre incluso')}`, '', ...sL.incl.map(x => `- ${x}`), '', `## ${T('Nei dintorni')}`, '', ...sL.luoghi.map(([n, d]) => `- ${n}: ${d}`), '', `## ${T('Domande frequenti')}`, '', ...L.faq(sL).flatMap(([d, a]) => [`### ${d}`, a, '']), `## ${T('Contatti')}`, '', `- WhatsApp: ${s.tel}`, `- Email: ${EMAIL}`, `- CIN ${s.cin}, CIR ${s.cir}`, `- ${abs(s, '/' + l + '/')}`, ''].join('\n'));
+    globalThis.QPM_LANG = undefined;
+  }
+  scriviF('llms.txt', llms(s) + (STRANIERE.length ? `\n## Altre lingue\n\n${STRANIERE.map(l => `- ${LINGUE[l][2]}: ${abs(s, '/' + l + '/')} · ${abs(s, '/' + l + '/llms.txt')}`).join('\n')}\n` : '')); scriviF('robots.txt', robots(s)); scriviF('sitemap.xml', sitemap(s)); for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) copia(join(R, 'icone', s.id, f), join(d, f));
   scriviF('.well-known/security.txt', sicurezza(s)); scriviF('nginx-' + s.id + '.conf', nginx(s));
   scriviF('css/stile.css', css + '\nbody{background:var(--carta)}\n'); scriviF('js/vivo.js', vivoJs);
   if (s.ga) scriviF('js/consenso.js', consensoJs);
