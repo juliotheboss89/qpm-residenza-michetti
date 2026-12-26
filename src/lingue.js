@@ -179,6 +179,57 @@ function michetti(s, i) {
     arrivo: M.arrivo[i] };
 }
 
+// Tedesco (Dario, 26/12/2026): si aggiunge in coda a ogni elenco, come quinta lingua.
+const DE = {
+  ui: {
+    'Gruppo QPM': 'QPM Gruppe', 'Menu': 'Menü', 'Prenota': 'Buchen', 'Sei qui': 'Sie sind hier', 'Scopri →': 'Entdecken →',
+    'Scrivici su WhatsApp': 'Per WhatsApp schreiben', 'Ciao, vorrei informazioni su': 'Hallo, ich hätte gern Informationen über',
+    'Ciao, vorrei prenotare': 'Hallo, ich möchte gern buchen:',
+    "Appartamenti e camere in Abruzzo, tra Pescara, Montesilvano, Francavilla e Città Sant'Angelo: stessa cura, stessa accoglienza, prenotazione diretta in ognuno.": "Ferienwohnungen und Zimmer in den Abruzzen, zwischen Pescara, Montesilvano, Francavilla und Città Sant'Angelo: dieselbe Sorgfalt, dieselbe Gastfreundschaft, überall Direktbuchung.",
+    'Le strutture del Gruppo QPM': 'Die Unterkünfte der QPM Gruppe', 'Altri appartamenti del gruppo:': 'Weitere Ferienwohnungen der Gruppe:', 'Logo': 'Logo',
+    'CIN e CIR da inserire': 'CIN und CIR folgen', 'P.IVA': 'USt-IdNr.', 'Privacy e cookie': 'Datenschutz und Cookies', 'Gestionale:': 'Verwaltungssystem:',
+    'Preferenze cookie': 'Cookie-Einstellungen', 'La struttura': 'Die Unterkunft', 'Appartamenti': 'Ferienwohnungen', 'Gli appartamenti': 'Die Ferienwohnungen',
+    'Foto': 'Fotos', 'Foto (credito)': 'Foto', 'Servizi': 'Ausstattung', 'Dintorni': 'Umgebung', 'Domande': 'Fragen', 'Contatti': 'Kontakt',
+    'da': 'ab', 'a notte': 'pro Nacht', 'Come arrivare': 'Anreise', 'Le foto': 'Die Fotos', 'Foto di': 'Fotos von', 'Foto precedente': 'Vorheriges Foto',
+    'Foto successiva': 'Nächstes Foto', 'Sempre incluso': 'Immer inklusive', 'Da sapere': 'Gut zu wissen', 'Nei dintorni': 'In der Umgebung',
+    'Domande frequenti': 'Häufige Fragen', 'Dove siamo': 'Wo wir sind', 'Mappa (segnaposto)': 'Karte', 'Apri in Google Maps': 'In Google Maps öffnen',
+    'a': 'in', 'Arrivo': 'Anreise', 'Partenza': 'Abreise', 'Ospiti': 'Gäste', 'Verifica': 'Anfragen',
+    '[Bozza da far verificare al vostro consulente privacy prima della pubblicazione]': '', 'Torna a': 'Zurück zu',
+    'Francavilla al Mare · 3 appartamenti': 'Francavilla al Mare · 3 Ferienwohnungen', 'Pescara centro · appartamento per 2': 'Pescara Zentrum · Ferienwohnung für 2',
+    'Pescara, lungomare · appartamento per 3': 'Pescara, Strandpromenade · Ferienwohnung für 3', 'Francavilla al Mare · terrazzo, fino a 4': 'Francavilla al Mare · Terrasse, bis zu 4',
+    'Pescara nord · 4 camere e un bilocale': 'Pescara Nord · 4 Zimmer und eine Zweizimmerwohnung', "Città Sant'Angelo Marina · Water Room": "Città Sant'Angelo Marina · Water Room"
+  },
+  titolo: ['Ihr Zuhause', 'an der Adria'],
+  frase: '300 Meter vom Meer und gegenüber dem Bahnhof: drei Ferienwohnungen mit Küche für Paare und Familien bis zu 5 Personen.',
+  numeri: [['300 m', 'vom Meer'], ['5 Min.', 'zu Fuß zum Strand'], ['Bahnhof', 'gegenüber'], ['24/7', 'Self-Check-in']],
+  intro: 'Drei Ferienwohnungen mit Küche, Bettwäsche inklusive und Self-Check-in zu jeder Stunde. Großer Parkplatz direkt nebenan.',
+  unita: [['Galerie', 'Doppelbett auf der Galerie mit Wendeltreppe, Schlafsofa, TV 40" und 32"'], ['Für Familien', '2 Doppelbetten mit Wendeltreppe, Schlafsofa, TV 40" und 32"', 'Ferienwohnung Large'], ['Barrierefrei', '1 Doppelbett, barrierefreies Bad, TV', 'Ferienwohnung Basic']],
+  foto: ['Das Wohnzimmer mit der Wendeltreppe', "Spirale d'Abruzzo: das Wohnzimmer", 'Das Doppelschlafzimmer', 'Ferienwohnung Large: das Wohnzimmer', 'Ferienwohnung Large: das Schlafzimmer', 'Ferienwohnung Basic: das Schlafzimmer', 'Die Kochnische', 'Das Bad', 'Die Treppe, mit Kunstwerken an den Wänden', 'Bettwäsche inklusive'],
+  incl: ['Bettwäsche und Handtücher', 'Seife', 'Wöchentliche Reinigung mit Wäschewechsel', 'Küche mit Kühlschrank', 'Heizung und Klimaanlage', 'Kostenloses WLAN', 'Self-Check-in rund um die Uhr', 'Parkplatz nebenan'],
+  luoghi: ['Strände, Trabocchi und der Pinienwald Santa Maria.', 'Strandpromenade, Kultur und Altstadt.', 'Mittelalterliches Zentrum, römisches Theater und Ausblicke.', 'Francavilla – San Vito Chietino, 18 km; Ortona – Fossacesia, 12 km; Punta Aderci.', 'Costa dei Trabocchi mit dem E-Bike'],
+  arrivo: [['Gegenüber', 'dem Bahnhof'], ['5 Minuten', 'zu Fuß vom Meer'], ['300 m', 'vom Pontile Sirena']],
+  orari: 'Check-in ab 15:00 Uhr · Check-out bis 11:00 Uhr',
+  dove: 'Etwa 300 Meter vom Meer (5 Minuten zu Fuß) und gegenüber dem Bahnhof, mit großem Parkplatz direkt nebenan.',
+  tipo: 'Ferienwohnungen',
+  faq: [['Wo liegt die Residenza Michetti?', 'Adresse: Via Nazionale Adriatica 150, 66023 Francavilla al Mare (CH), Italien. Etwa 300 Meter vom Meer (5 Minuten zu Fuß) und gegenüber dem Bahnhof, mit großem Parkplatz direkt nebenan.'],
+    ['Wie viele Personen können übernachten?', 'Die Ferienwohnungen sind für Paare und Familien bis zu 5 Personen.'],
+    ['Was ist im Aufenthalt inbegriffen?', 'Bettwäsche und Handtücher, Seife, wöchentliche Reinigung mit Wäschewechsel, Küche mit Kühlschrank, Heizung und Klimaanlage, kostenloses WLAN, Self-Check-in rund um die Uhr, Parkplatz nebenan.'],
+    ['Welche Ferienwohnungen gibt es?', "Drei: Spirale d'Abruzzo mit dem Doppelbett auf der Galerie; die Ferienwohnung Large mit zwei Doppelbetten, für Familien; die Ferienwohnung Basic mit einem Doppelbett und barrierefreiem Bad."],
+    ['Kann ich zu jeder Uhrzeit anreisen?', 'Ja: Der Self-Check-in ist rund um die Uhr möglich. Check-in ab 15:00 Uhr, Check-out bis 11:00 Uhr.'],
+    ['Gibt es einen Parkplatz?', 'Ja, es gibt einen großen Parkplatz direkt nebenan.'],
+    ['Wie bucht man?', 'Schreiben Sie uns per WhatsApp an +39 389 949 0945 oder per E-Mail an centroprenotazioniabruzzo@gmail.com, mit Ihren Daten und der Personenzahl: Wir antworten mit Verfügbarkeit und Preis.'],
+    ['Wie lautet der Identifikationscode der Unterkunft?', 'CIN IT069035B46CT8V5W9, CIR 069035CAV0013.']],
+  privacy: [['Verantwortlicher.', ['QPM Società a responsabilità limitata semplificata (QPM S.r.l.s.), Via Valeria Tiburtina 132, 65128 Pescara (PE), Italien, USt-IdNr. und Steuernummer 02444630681. Unterkunft: Residenza Michetti, Via Nazionale Adriatica 150, 66023 Francavilla al Mare (CH).', 'Kontakt für Datenschutz: centroprenotazioniabruzzo@gmail.com · WhatsApp +39 389 949 0945.']],
+    ['Welche Daten wir verarbeiten.', ['Die Daten, die Sie uns für eine Buchung oder Anfrage geben: Vorname, Nachname, Kontaktdaten, Aufenthaltsdaten, Anzahl der Gäste, besondere Wünsche. Die Daten der Ausweisdokumente bei der Ankunft, wie es das italienische Gesetz verlangt.']],
+    ['Warum und wie lange.', ['Um Ihre Anfragen zu beantworten, die Buchung und den Aufenthalt abzuwickeln und die gesetzlichen Pflichten (Steuer und öffentliche Sicherheit) zu erfüllen.', 'Aufbewahrungsdauer: Anfragen, aus denen keine Buchung wird, bis zu 24 Monate; Daten zu Aufenthalt, Quittungen und Rechnungen 10 Jahre, wie es das Buchhaltungsrecht vorsieht; Belege der Gästemeldung an die Polizei (Alloggiati Web) 5 Jahre. Ausweisdokumente werden nach der Meldung weder kopiert noch aufbewahrt.', 'Angebote senden wir Ihnen nur mit Ihrer Einwilligung, die Sie jederzeit widerrufen können: In jedem Fall nutzen wir Ihre Daten für Angebote höchstens 24 Monate.']],
+    ['Wie Sie uns schreiben.', ['Wenn Sie uns per WhatsApp schreiben, läuft die Nachricht über WhatsApp Ireland Ltd., mit deren Datenschutzerklärung. Wenn Sie uns eine E-Mail schreiben, erhalten wir sie im Postfach der Gruppe.']],
+    ['Cookies.', ['Die Website verwendet technische Cookies, die für ihren Betrieb nötig sind, und keine Profiling- oder Werbe-Cookies.', 'Nur wenn Sie im Banner auf „Akzeptieren“ klicken, wird Google Analytics 4 (Google Ireland Ltd.) aktiviert, für zusammengefasste Statistiken über die Nutzung der Website: wie viele Besuche, woher sie kommen, welche Schaltflächen genutzt werden (Buchen, WhatsApp, E-Mail, Karte). Analytics verwendet _ga-Cookies, die bis zu 2 Jahre gültig sind. Mit „Ablehnen“ wird nichts geladen.', 'Ihre Wahl wird 6 Monate lang im Browser gespeichert. Sie können sie jederzeit über „Cookie-Einstellungen“ unten auf jeder Seite ändern: Wenn Sie nach dem Akzeptieren ablehnen, löschen wir die Analytics-Cookies.', 'Die Schriftarten werden über Google Fonts (Google Ireland Ltd.) geladen, das dafür die IP-Adresse des Besuchers erhält.', 'Die Schaltflächen „In Google Maps öffnen“ und WhatsApp öffnen externe Dienste erst, wenn Sie darauf klicken; dort gelten deren Datenschutzerklärungen.', 'Einige Fotos der Umgebung stammen von Wikimedia Commons: Sie sind auf unserer Website gespeichert und laden nichts von anderen Servern.']],
+    ['Ihre Rechte.', ['Sie können verlangen, Ihre Daten einzusehen, zu berichtigen oder zu löschen, ihre Nutzung einzuschränken oder zu widersprechen, indem Sie an centroprenotazioniabruzzo@gmail.com schreiben. Sie können sich auch an die italienische Datenschutzbehörde wenden (garanteprivacy.it).']]]
+};
+for (const k of Object.keys(UI)) UI[k].push(DE.ui[k] ?? UI[k][0]);
+for (const k of ['titolo', 'frase', 'numeri', 'intro', 'unita', 'foto', 'incl', 'luoghi', 'arrivo', 'orari', 'dove', 'tipo', 'faq', 'privacy']) M[k].push(DE[k]);
+LINGUE.push('de');
+
 W.QPM_LINGUE = Object.fromEntries(LINGUE.map((l, i) => [l, {
   ui: Object.fromEntries(Object.entries(UI).map(([k, v]) => [k, v[i]])),
   tipo: { Appartamenti: M.tipo[i] },

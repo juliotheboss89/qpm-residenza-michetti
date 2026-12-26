@@ -12,8 +12,8 @@ const leggi = f => readFileSync(join(SRC, f), 'utf8');
 const css = leggi('stile.css'), datiJs = leggi('dati.js'), renderJs = leggi('render.js'), vivoJs = leggi('vivo.js'), antJs = leggi('anteprima.js');
 const consensoJs = leggi('consenso.js');
 require(join(SRC, 'lingue.js')); // versioni in altre lingue (src/lingue.js)
-const LINGUE = { it: ['it_IT', 'it-IT', 'Italiano'], en: ['en_GB', 'en', 'English'], fr: ['fr_FR', 'fr', 'Français'], es: ['es_ES', 'es', 'Español'], nl: ['nl_NL', 'nl', 'Nederlands'] };
-const STRANIERE = (globalThis.QPM_LINGUE_SITI || []).includes(SOLO) ? ['en', 'fr', 'es', 'nl'] : [];
+const LINGUE = { it: ['it_IT', 'it-IT', 'Italiano'], en: ['en_GB', 'en', 'English'], fr: ['fr_FR', 'fr', 'Français'], es: ['es_ES', 'es', 'Español'], nl: ['nl_NL', 'nl', 'Nederlands'], de: ['de_DE', 'de', 'Deutsch'] };
+const STRANIERE = (globalThis.QPM_LINGUE_SITI || []).includes(SOLO) ? ['en', 'fr', 'es', 'nl', 'de'] : [];
 // Verifica di Google Search Console (file HTML dell'account Google di Dario, lo stesso per tutti i siti).
 const GSC_FILE = 'google78d320835d9a01fa.html';
 const FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=DM+Sans:wght@400;500;700&display=swap">';
@@ -64,7 +64,7 @@ function pagina(s, { tit, desc, path, corpo, dati, index = true, lingua = 'it', 
   const inL = (l, p) => l === 'it' ? p : '/' + l + (p === '/' ? '' : p); // il server toglie la barra finale: /en, non /en/
   const versioni = STRANIERE.length && index ? ['it', ...STRANIERE] : [];
   const alt = versioni.length ? versioni.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(s, inL(l, base))}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(s, base)}">\n` : '';
-  const sel = cls => versioni.length ? `<nav class="lingue ${cls}" aria-label="${{ it: 'Lingua', en: 'Language', fr: 'Langue', es: 'Idioma', nl: 'Taal' }[lingua]}">${versioni.map(l => l === lingua ? `<span class="lingua attiva" lang="${l}">${l.toUpperCase()}</span>` : `<a class="lingua" href="${inL(l, base)}" hreflang="${l}" lang="${l}" title="${LINGUE[l][2]}">${l.toUpperCase()}</a>`).join('')}</nav>` : '';
+  const sel = cls => versioni.length ? `<nav class="lingue ${cls}" aria-label="${{ it: 'Lingua', en: 'Language', fr: 'Langue', es: 'Idioma', nl: 'Taal', de: 'Sprache' }[lingua]}">${versioni.map(l => l === lingua ? `<span class="lingua attiva" lang="${l}">${l.toUpperCase()}</span>` : `<a class="lingua" href="${inL(l, base)}" hreflang="${l}" lang="${l}" title="${LINGUE[l][2]}">${l.toUpperCase()}</a>`).join('')}</nav>` : '';
   const tendina = versioni.length ? `<details class="lingue-tendina"><summary aria-label="${LINGUE[lingua][2]}">${lingua.toUpperCase()}<span aria-hidden="true">▾</span></summary>${sel('lingue-elenco')}</details>` : '';
   corpo = corpo.replace('<!--LINGUE-->', tendina).replace('<!--LINGUE:piede-->', sel('lingue-piede'));
   // Anteprima per WhatsApp/Facebook: social.jpg (1200x630) se c'è, altrimenti la prima foto.

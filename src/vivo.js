@@ -2,7 +2,7 @@
 (function () {
   // Testi nella lingua della pagina (<html lang>).
   const LG = (document.documentElement.lang || 'it').slice(0, 2);
-  const TX = { it: ['Foto ingrandita', 'Chiudi', 'Foto precedente', 'Foto successiva'], en: ['Enlarged photo', 'Close', 'Previous photo', 'Next photo'], fr: ['Photo agrandie', 'Fermer', 'Photo précédente', 'Photo suivante'], es: ['Foto ampliada', 'Cerrar', 'Foto anterior', 'Foto siguiente'], nl: ['Vergrote foto', 'Sluiten', 'Vorige foto', 'Volgende foto'] }[LG] || ['Foto ingrandita', 'Chiudi', 'Foto precedente', 'Foto successiva'];
+  const TX = { it: ['Foto ingrandita', 'Chiudi', 'Foto precedente', 'Foto successiva'], en: ['Enlarged photo', 'Close', 'Previous photo', 'Next photo'], fr: ['Photo agrandie', 'Fermer', 'Photo précédente', 'Photo suivante'], es: ['Foto ampliada', 'Cerrar', 'Foto anterior', 'Foto siguiente'], nl: ['Vergrote foto', 'Sluiten', 'Vorige foto', 'Volgende foto'], de: ['Vergrößertes Foto', 'Schließen', 'Vorheriges Foto', 'Nächstes Foto'] }[LG] || ['Foto ingrandita', 'Chiudi', 'Foto precedente', 'Foto successiva'];
   const lb = document.createElement('div');
   lb.className = 'lb'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', TX[0]);
   lb.innerHTML = '<button type="button" data-lb="chiudi" aria-label="' + TX[1] + '">×</button><button type="button" class="fr" data-lb="-1" aria-label="' + TX[2] + '">‹</button><button type="button" class="fr dx" data-lb="1" aria-label="' + TX[3] + '">›</button><figure style="margin:0"><img alt=""><p></p></figure>';
@@ -54,7 +54,7 @@
     const d = new FormData(f);
     const fmt = v => v ? new Date(v + 'T12:00:00').toLocaleDateString(LG === 'it' ? 'it-IT' : LG, { day: 'numeric', month: 'long' }) : '';
     const ci = fmt(d.get('ci')), co = fmt(d.get('co')), n = d.get('ad');
-    const msg = { en: `Hello, I would like to book ${f.dataset.nome} from ${ci} to ${co}, for ${n} people.`, fr: `Bonjour, je souhaiterais réserver ${f.dataset.nome} du ${ci} au ${co}, pour ${n} personnes.`, es: `Hola, quisiera reservar ${f.dataset.nome} del ${ci} al ${co}, para ${n} personas.`, nl: `Hallo, ik wil graag ${f.dataset.nome} boeken van ${ci} tot ${co}, voor ${n} personen.` }[LG]
+    const msg = { en: `Hello, I would like to book ${f.dataset.nome} from ${ci} to ${co}, for ${n} people.`, fr: `Bonjour, je souhaiterais réserver ${f.dataset.nome} du ${ci} au ${co}, pour ${n} personnes.`, es: `Hola, quisiera reservar ${f.dataset.nome} del ${ci} al ${co}, para ${n} personas.`, nl: `Hallo, ik wil graag ${f.dataset.nome} boeken van ${ci} tot ${co}, voor ${n} personen.`, de: `Hallo, ich möchte gern ${f.dataset.nome} vom ${ci} bis ${co} für ${n} Personen buchen.` }[LG]
       || `Ciao, vorrei prenotare ${f.dataset.nome} dal ${ci} al ${co}, per ${n} persone.`;
     location.href = `https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(msg)}`;
   });
