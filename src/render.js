@@ -33,7 +33,8 @@ const icoWa = '<svg width="32" height="32" viewBox="0 0 24 24" fill="#fff" aria-
 // Link verso un'altra pagina del gruppo: nell'anteprima cambia vista, nei siti veri porta al dominio.
 const vai = (x, sub, da) => MODE === 'anteprima'
   ? `href="#${x.id}${sub ? '-' + sub : ''}" data-vai="${x.id}${sub ? '-' + sub : ''}"`
-  : `href="${da && x.id === da.id ? LP() : x.dominio}/${sub === 'privacy' ? 'privacy-policy' : ''}"`;
+  : da && x.id === da.id && LP() ? `href="${LP()}${sub === 'privacy' ? '/privacy-policy' : ''}"` // il server toglie la barra finale: la home in lingua è /en
+  : `href="${da && x.id === da.id ? '' : x.dominio}/${sub === 'privacy' ? 'privacy-policy' : ''}"`;
 
 function testata(s, menu) {
   return `<div class="top"><a class="logo" ${vai(s, '', s)}>${esc(s.nome)}<small>${T('Gruppo QPM')} · ${esc(s.citta)}</small></a>${menu ? `<nav class="menu" aria-label="${T('Menu')}">${menu.map(([h, t]) => `<a href="#${h}" data-sez="${h}">${t}</a>`).join('')}</nav>` : ''}<!--LINGUE--><a class="btn" href="${esc(prenota(s))}">${T('Prenota')}</a></div>`;

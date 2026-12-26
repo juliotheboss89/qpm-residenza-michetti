@@ -56,12 +56,12 @@ function struttura(s) {
   };
 }
 const faqLd = s => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqDi(s).map(([d, r]) => ({ '@type': 'Question', name: d, acceptedAnswer: { '@type': 'Answer', text: r } })) });
-const sitoWeb = s => ({ '@context': 'https://schema.org', '@type': 'WebSite', name: s.nome, url: abs(s, (globalThis.QPM_LANG ? '/' + globalThis.QPM_LANG : '') + '/'), inLanguage: LINGUE[globalThis.QPM_LANG || 'it'][1], publisher: { '@id': ID_GRUPPO } });
-const briciole = s => { const lp = globalThis.QPM_LANG ? '/' + globalThis.QPM_LANG : ''; return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: s.nome, item: abs(s, lp + '/') }, { '@type': 'ListItem', position: 2, name: Q.render.T('Privacy e cookie'), item: abs(s, lp + '/privacy-policy') }] }; };
+const sitoWeb = s => ({ '@context': 'https://schema.org', '@type': 'WebSite', name: s.nome, url: abs(s, globalThis.QPM_LANG ? '/' + globalThis.QPM_LANG : '/'), inLanguage: LINGUE[globalThis.QPM_LANG || 'it'][1], publisher: { '@id': ID_GRUPPO } });
+const briciole = s => { const lp = globalThis.QPM_LANG ? '/' + globalThis.QPM_LANG : ''; return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: s.nome, item: abs(s, lp || '/') }, { '@type': 'ListItem', position: 2, name: Q.render.T('Privacy e cookie'), item: abs(s, lp + '/privacy-policy') }] }; };
 
 function pagina(s, { tit, desc, path, corpo, dati, index = true, lingua = 'it', base = path }) {
   // base = indirizzo della stessa pagina in italiano: servono le versioni nelle altre lingue (hreflang e selettore).
-  const inL = (l, p) => (l === 'it' ? '' : '/' + l) + p;
+  const inL = (l, p) => l === 'it' ? p : '/' + l + (p === '/' ? '' : p); // il server toglie la barra finale: /en, non /en/
   const versioni = STRANIERE.length && index ? ['it', ...STRANIERE] : [];
   const alt = versioni.length ? versioni.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(s, inL(l, base))}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(s, base)}">\n` : '';
   const sel = cls => versioni.length ? `<nav class="lingue ${cls}" aria-label="${{ it: 'Lingua', en: 'Language', fr: 'Langue', es: 'Idioma', nl: 'Taal' }[lingua]}">${versioni.map(l => l === lingua ? `<span class="lingua attiva" lang="${l}">${l.toUpperCase()}</span>` : `<a class="lingua" href="${inL(l, base)}" hreflang="${l}" lang="${l}" title="${LINGUE[l][2]}">${l.toUpperCase()}</a>`).join('')}</nav>` : '';
@@ -130,7 +130,7 @@ Sitemap: ${abs(s, '/sitemap.xml')}
 `;
 const sitemap = s => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${['/', '/privacy-policy'].flatMap(p => ['it', ...STRANIERE].map(l => `  <url><loc>${abs(s, (l === 'it' ? '' : '/' + l) + p)}</loc><lastmod>${oggi}</lastmod>${STRANIERE.length ? ['it', ...STRANIERE].map(x => `<xhtml:link rel="alternate" hreflang="${x}" href="${abs(s, (x === 'it' ? '' : '/' + x) + p)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(s, p)}"/>` : ''}</url>`)).join('\n')}
+${['/', '/privacy-policy'].flatMap(p => ['it', ...STRANIERE].map(l => `  <url><loc>${abs(s, l === 'it' ? p : '/' + l + (p === '/' ? '' : p))}</loc><lastmod>${oggi}</lastmod>${STRANIERE.length ? ['it', ...STRANIERE].map(x => `<xhtml:link rel="alternate" hreflang="${x}" href="${abs(s, x === 'it' ? p : '/' + x + (p === '/' ? '' : p))}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(s, p)}"/>` : ''}</url>`)).join('\n')}
 </urlset>
 `;
 const favicon = s => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#0f4c5c"/><text x="32" y="42" text-anchor="middle" font-family="Impact,Arial Narrow,sans-serif" font-size="30" font-weight="800" fill="#e8dcc4">${esc(s.nome.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase())}</text><circle cx="49" cy="44" r="4" fill="#e76f51"/></svg>`;
@@ -156,12 +156,12 @@ for (const s of S.filter(x => x.id === SOLO)) {
   for (const l of STRANIERE) {
     globalThis.QPM_LANG = l;
     const L = globalThis.QPM_LINGUE[l], sL = L.siti[s.id](s), T = Q.render.T;
-    scriviF(`${l}/index.html`, pagina(sL, { lingua: l, base: '/', tit: titolo(sL), desc: corta(sL.frase + ' ' + sL.dove), path: `/${l}/`, corpo: Q.render.sito(sL), dati: [{ ...struttura(sL), knowsLanguage: ['it', 'en'] }, gruppo(), sitoWeb(sL), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: L.faq(sL).map(([d, r]) => ({ '@type': 'Question', name: d, acceptedAnswer: { '@type': 'Answer', text: r } })) }] }));
+    scriviF(`${l}.html`, pagina(sL, { lingua: l, base: '/', tit: titolo(sL), desc: corta(sL.frase + ' ' + sL.dove), path: `/${l}`, corpo: Q.render.sito(sL), dati: [{ ...struttura(sL), knowsLanguage: ['it', 'en'] }, gruppo(), sitoWeb(sL), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: L.faq(sL).map(([d, r]) => ({ '@type': 'Question', name: d, acceptedAnswer: { '@type': 'Answer', text: r } })) }] }));
     scriviF(`${l}/privacy-policy.html`, pagina(sL, { lingua: l, base: '/privacy-policy', tit: `${T('Privacy e cookie')} · ${s.nome}`, desc: `${T('Privacy e cookie')} · ${s.nome}, ${s.citta}.`, path: `/${l}/privacy-policy`, corpo: Q.render.privacy(sL), dati: [briciole(sL)] }));
-    scriviF(`${l}/llms.txt`, [`# ${s.nome}`, '', `> ${sL.frase}`, '', sL.dove, `${s.ind}`, '', `## ${T('Gli appartamenti')}`, '', ...sL.unita.map(u => `- ${u.n}: ${u.d}`), '', `## ${T('Sempre incluso')}`, '', ...sL.incl.map(x => `- ${x}`), '', `## ${T('Nei dintorni')}`, '', ...sL.luoghi.map(([n, d]) => `- ${n}: ${d}`), '', `## ${T('Domande frequenti')}`, '', ...L.faq(sL).flatMap(([d, a]) => [`### ${d}`, a, '']), `## ${T('Contatti')}`, '', `- WhatsApp: ${s.tel}`, `- Email: ${EMAIL}`, `- CIN ${s.cin}, CIR ${s.cir}`, `- ${abs(s, '/' + l + '/')}`, ''].join('\n'));
+    scriviF(`${l}/llms.txt`, [`# ${s.nome}`, '', `> ${sL.frase}`, '', sL.dove, `${s.ind}`, '', `## ${T('Gli appartamenti')}`, '', ...sL.unita.map(u => `- ${u.n}: ${u.d}`), '', `## ${T('Sempre incluso')}`, '', ...sL.incl.map(x => `- ${x}`), '', `## ${T('Nei dintorni')}`, '', ...sL.luoghi.map(([n, d]) => `- ${n}: ${d}`), '', `## ${T('Domande frequenti')}`, '', ...L.faq(sL).flatMap(([d, a]) => [`### ${d}`, a, '']), `## ${T('Contatti')}`, '', `- WhatsApp: ${s.tel}`, `- Email: ${EMAIL}`, `- CIN ${s.cin}, CIR ${s.cir}`, `- ${abs(s, '/' + l)}`, ''].join('\n'));
     globalThis.QPM_LANG = undefined;
   }
-  scriviF('llms.txt', llms(s) + (STRANIERE.length ? `\n## Altre lingue\n\n${STRANIERE.map(l => `- ${LINGUE[l][2]}: ${abs(s, '/' + l + '/')} · ${abs(s, '/' + l + '/llms.txt')}`).join('\n')}\n` : '')); scriviF('robots.txt', robots(s)); scriviF('sitemap.xml', sitemap(s)); for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) copia(join(R, 'icone', s.id, f), join(d, f));
+  scriviF('llms.txt', llms(s) + (STRANIERE.length ? `\n## Altre lingue\n\n${STRANIERE.map(l => `- ${LINGUE[l][2]}: ${abs(s, '/' + l)} · ${abs(s, '/' + l + '/llms.txt')}`).join('\n')}\n` : '')); scriviF('robots.txt', robots(s)); scriviF('sitemap.xml', sitemap(s)); for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) copia(join(R, 'icone', s.id, f), join(d, f));
   scriviF('.well-known/security.txt', sicurezza(s)); scriviF('nginx-' + s.id + '.conf', nginx(s));
   scriviF('css/stile.css', css + '\nbody{background:var(--carta)}\n'); scriviF('js/vivo.js', vivoJs);
   if (s.ga) scriviF('js/consenso.js', consensoJs);
