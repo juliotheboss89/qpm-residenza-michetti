@@ -70,7 +70,7 @@ function sito(s) {
   return `<div class="sito">
   <header class="hero">${s.video ? `<video class="scena" src="${BASE}img/${DIR[s.id]}/${s.video}.mp4" poster="${BASE}img/${DIR[s.id]}/${s.video}.jpg" autoplay muted loop playsinline aria-label="${T('La Water Room con la cromoterapia')}"></video>` : s.foto ? img(s, s.foto[0][0], false) : mare(scenaHero, s.nome + ': il mare (immagine segnaposto)') + '<span class="segnaposto">foto in arrivo</span>'}
     ${testata(s, menu)}
-    <div class="txt"><h1 class="h2">${esc(s.titolo[0])}<br>${esc(s.titolo[1])}<i>.</i><span class="vh"> ${esc(s.nome)}, ${esc(T(s.tipo).toLowerCase())} ${T('a')} ${esc(s.citta)}</span></h1><p>${esc(s.frase)}</p></div>
+    <div class="txt"><h1 class="h2">${esc(s.titolo[0])}<br>${esc(s.titolo[1])}<i>.</i><span class="vh"> ${esc(s.nome)}, ${esc(W.QPM_LANG === 'de' ? T(s.tipo) : T(s.tipo).toLowerCase())} ${T('a')} ${esc(s.citta)}</span></h1><p>${esc(s.frase)}</p></div>
     <form class="barra" data-wa="${s.wa}" data-nome="${esc(s.nome)}"><label>${T('Arrivo')}<input type="date" name="ci" required></label><label>${T('Partenza')}<input type="date" name="co" required></label><label>${T('Ospiti')}<select name="ad">${[1, 2, 3, 4, 5].map(n => `<option ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="btn">${T('Verifica')}</button></form>
   </header>
   <main>
